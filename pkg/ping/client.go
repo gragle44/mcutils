@@ -182,6 +182,11 @@ func (client *PingClient) Handshake() (Handshake, error) {
 	hsRequestPacket := transformToPacket(hsRequest)
 	fullHsRequest := networking.MergeOutputs(hsRequestPacket, emptyPacket(0))
 
+	err := client.conn.SetWriteDeadline(client.ReadTimeout)
+	if err != nil {
+		return Handshake{}, err
+	}
+
 	hsResponse, err := client.conn.Send(fullHsRequest)
 	if err != nil {
 		return Handshake{}, err
@@ -212,6 +217,11 @@ func (client *PingClient) Ping() (int, error) {
 	pingRequestPacket := transformToPacket(pingRequest)
 
 	startTime := time.Now().UnixMilli()
+
+	err := client.conn.SetWriteDeadline(client.ReadTimeout)
+	if err != nil {
+		return -1, err
+	}
 
 	pingResponse, err := client.conn.Send(pingRequestPacket)
 	if err != nil {

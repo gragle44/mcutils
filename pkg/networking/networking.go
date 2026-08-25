@@ -82,6 +82,14 @@ func (tcpc TCPConn) SetReadDeadline(d time.Duration) error {
 	return tcpc.conn.SetReadDeadline(time.Now().Add(d))
 }
 
+// SetWriteDeadline sets the write deadline of the underlying connection.
+func (tcpc TCPConn) SetWriteDeadline(d time.Duration) error {
+	if tcpc.conn == nil {
+		return ErrConnectionNotEstablished
+	}
+	return tcpc.conn.SetWriteDeadline(time.Now().Add(d))
+}
+
 // Close closes the connection.
 func (tcpc TCPConn) Close() error {
 	if tcpc.conn == nil {
@@ -158,6 +166,14 @@ func (udpc UDPConn) SetReadDeadline(d time.Duration) error {
 		return ErrConnectionNotEstablished
 	}
 	return udpc.conn.SetReadDeadline(time.Now().Add(d))
+}
+
+// SetWriteDeadline sets the write deadline of the underlying connection.
+func (udpc UDPConn) SetWriteDeadline(d time.Duration) error {
+	if udpc.conn == nil {
+		return ErrConnectionNotEstablished
+	}
+	return udpc.conn.SetWriteDeadline(time.Now().Add(d))
 }
 
 // Close closes the connection.
