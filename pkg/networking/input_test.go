@@ -2,6 +2,7 @@ package networking
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 )
 
@@ -389,6 +390,16 @@ func TestReadRaknetString(t *testing.T) {
 		}
 		if (err != nil) != expectedErrors[i] {
 			t.Errorf("Error %d: Expected %v got %v.", i, expectedErrors[i], err != nil)
+		}
+	}
+}
+
+func TestReadBytesInvalidLength(t *testing.T) {
+	for _, n := range []int{-1, -1 << 31, MaxReadLength + 1, 1<<31 - 1} {
+		in := NewInput(bytes.NewReader([]byte{0x00}))
+
+		if _, err := in.ReadBytes(n); !errors.Is(err, ErrInvalidLength) {
+			t.Errorf("ReadBytes(%d): expected ErrInvalidLength, got %v", n, err)
 		}
 	}
 }
