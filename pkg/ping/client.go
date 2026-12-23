@@ -19,6 +19,7 @@ const (
 
 var (
 	ErrInvalidPacketType error = errors.New("invalid packet type")
+	ErrEmptyResponse     error = errors.New("empty status response")
 )
 
 // generateHandshakeRequest generates a networking.Output corresponding to a handshake request.
@@ -72,6 +73,11 @@ func parseHandshakeResponse(in networking.Input) (*handshakeResponse, error) {
 	err = json.Unmarshal([]byte(rawJSONResponse), &jsonResponse)
 	if err != nil {
 		return nil, err
+	}
+
+	// A JSON null is valid, but sets the map to nil
+	if jsonResponse == nil {
+		return nil, ErrEmptyResponse
 	}
 
 	hsRes.JSONResponse = jsonResponse

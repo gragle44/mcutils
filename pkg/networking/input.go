@@ -7,9 +7,14 @@ import (
 	"io"
 )
 
+// MaxReadLength is the largest length accepted by ReadBytes.
+// It is the maximum packet length allowed by the minecraft protocol (3-byte VarInt).
+const MaxReadLength int = 1<<21 - 1
+
 var (
 	ErrVarIntTooBig  error = errors.New("VarInt is too big")
 	ErrVarLongTooBig error = errors.New("VarLong is too big")
+	ErrInvalidLength error = errors.New("length is negative or too big")
 )
 
 // Input represents a connection input (i.e. what's read from the connection). It wraps several helpers to read from this input.
@@ -38,7 +43,12 @@ func (in *Input) ReadByte() (byte, error) {
 }
 
 // ReadBytes tries to read a slice of bytes of size n from the input.
+// n often comes from the remote server, so ErrInvalidLength is returned if it is negative or bigger than MaxReadLength.
 func (in *Input) ReadBytes(n int) ([]byte, error) {
+	if n < 0 || n > MaxReadLength {
+		return nil, ErrInvalidLength
+	}
+
 	var buf []byte = make([]byte, n)
 	totalBytesRead := 0
 
